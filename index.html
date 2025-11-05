@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Netflix Clone</title>
+  <link rel="shortcut icon" href="./assets/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #000;
+      color: #fff;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: transparent;
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 1000;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      margin-left: 30px;
+    }
+
+    .logo {
+      margin-top: 0.5rem;
+      font-size: 1.7rem;
+      font-weight: bold;
+      color: #e50914;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+    }
+
+    .nav-link {
+      color: white;
+      text-decoration: none;
+      font-weight: 300;
+      font-size: 0.9rem;
+      transition: color 0.3s;
+      font-family: sans-serif;
+      opacity: 0.9;
+    }
+
+    .nav-link:hover {
+      color: #e50914;
+    }
+
+    .nav-icons {
+      display: flex;
+      gap: 20px;
+      font-size: 1.2rem;
+      color: white;
+    }
+
+    .search-container input {
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: none;
+      background-color: #222;
+      color: white;
+      font-size: 14px;
+      width: 160px;
+      transition: width 0.4s ease-in-out;
+    }
+
+    .search-container input:focus {
+      width: 220px;
+      outline: none;
+      background-color: #333;
+    }
+
+    /* Hero Section */
+    .hero {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('./mainimg.jpg') no-repeat center center/cover;
+      transform: scale(1.1);
+      z-index: 1;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 2;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 60px;
+    }
+
+    .netflix-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .n-logo {
+      height: 34px;
+      width: 40px;
+    }
+
+    .series-text {
+      font-family: 'Arial Black', sans-serif;
+      color: white;
+      opacity: 0.6;
+      letter-spacing: 0.15em;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .hero-text img {
+      height: 170px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .hero-text h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .hero-text p {
+      font-size: 0.95rem;
+      line-height: 1.4;
+      margin-bottom: 1.2rem;
+      color: #ccc;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .hero-buttons .btn {
+      background-color: #fff;
+      color: #000;
+      border: none;
+      padding: 12px 26px;
+      font-size: 1rem;
+      border-radius: 5px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .btn.info {
+      background-color: #6d6d6e;
+      color: #fff;
+    }
+
+    /* Featured Section */
+    .featured-section {
+      padding: 40px;
+      background-color: #000;
+    }
+
+    .featured-section h4 {
+      font-size: 1.5rem;
+      margin-bottom: 20px;
+    }
+
+    .shows-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+    }
+
+    .shows-list img {
+      width: 100%;
+      border-radius: 10px;
+      transition: transform 0.3s;
+      cursor: pointer;
+    }
+
+    .shows-list img:hover {
+      transform: scale(1.05);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 999;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #141414;
+      padding: 20px;
+      border-radius: 10px;
+      width: 70%;
+      max-width: 900px;
+      position: relative;
+      color: white;
+      display: flex;
+      gap: 20px;
+    }
+
+    .close-btn {
+      position: absolute;
+      right: 15px;
+      top: 10px;
+      font-size: 28px;
+      cursor: pointer;
+      color: white;
+    }
+
+    .modal-image {
+      width: 60%;
+      border-radius: 5px;
+    }
+
+    .modal-info {
+      flex: 1;
+    }
+
+    .play-btn {
+      background: white;
+      color: black;
+      padding: 10px 20px;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    /* Footer */
+    .page-footer {
+      text-align: center;
+      padding: 20px;
+      background-color: #111;
+      font-size: 0.9rem;
+    }
+
+    .footer-logo {
+      color: #e50914;
+    }
+
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 20px;
+    }
+
+    .card {
+      background-color: #222;
+      padding: 15px;
+      width: 120px;
+      text-align: center;
+      border-radius: 6px;
+    }
+
+    @media screen and (max-width: 768px) {
+      .hero-text h2 {
+        font-size: 2rem;
+      }
+      .hero-text img {
+        height: 80px;
+      }
+      .hero-buttons .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+      .modal-content {
+        flex-direction: column;
+        width: 90%;
+      }
+      .modal-image {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <div class="logo">NETFLIX</div>
+      <div class="nav-links">
+        <a href="#" class="nav-link">Home</a>
+        <a href="#" class="nav-link">TV Series</a>
+        <a href="#" class="nav-link">Movies</a>
+      </div>
+    </div>
+    <div class="nav-icons">
+      <div class="search-container">
+        <input type="text" id="search" placeholder="Search..." />
+      </div>
+      <i class="fas fa-th"></i>
+      <i class="fas fa-bell"></i>
+      <i class="fas fa-smile"></i>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="netflix-badge">
+          <img src="./Nlogo.png" alt="N Logo" class="n-logo" />
+          <span class="series-text">S E R I E S</span>
+        </div>
+        <img src="./loggggo.png" alt="Squid Game Title" />
+        <h2>Watch Final Season Now</h2>
+        <p>With nothing to lose, Seong Gi-hun accepts a strange invitation to compete in thrilling yet deadly children’s games for a chance to win 45.6 billion won.</p>
+        <div class="hero-buttons">
+          <button class="btn play"><i class="fas fa-play"></i> Play</button>
+          <button class="btn info"><i class="fas fa-info-circle"></i> More Info</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Featured Section -->
+  <section class="featured-section">
+    <h4>Suspenseful TV Shows</h4>
+    <div class="shows-list">
+      <img src="./shows/show-1.jpeg.jpg" alt="Show 1" class="show-thumbnail">
+      <img src="./shows/show-2.jpg" alt="Show 2" class="show-thumbnail">
+      <img src="./shows/show-3.webp" alt="Show 3" class="show-thumbnail">
+      <img src="./shows/show-4.jpeg.jpg" alt="Show 4" class="show-thumbnail">
+      <img src="./shows/show-5.jpeg.webp" alt="Show 5" class="show-thumbnail">
+    </div>
+  </section>
+
+  <!-- Modal -->
+  <div id="show-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <img src="" alt="Show" class="modal-image">
+      <div class="modal-info">
+        <button class="play-btn">▶ Play</button>
+        <p><strong>90% match</strong> 2009 • 8 Seasons • HD</p>
+        <p>U/A 18+ | Violence</p>
+        <p>Trapped in adolescent bodies, feuding vampire brothers Stefan and Damon vie
+          <br> for the affection of captivating teenager Elena.</p>
+      <p>Cast: Nina Dobrev, Paul Wesley, Ian Somerhalder, Steven R. McQueen, Sara ...</p>
+      <p>Genres: TV Dramas, TV Shows Based on Books, Teen TV Shows, US TV Shows, Fantasy TV Shows</p>
+      <p>This show is: Ominous, Bittersweet, Suspenseful</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="show-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <img src="" alt="Show" class="modal-image">
+      <div class="modal-info">
+        <button class="play-btn">▶ Play</button>
+        <p><strong>59% match</strong> 2022 • 2 Seasons • HD</p>
+        <p>U/A 13+ | violence, threat, mature themes, language, gore</p>
+        <p>Smart, sarcastic and a little dead inside, Wednesday Addams investigates a <br> murder spree while making new friends - and foes - at Nevermore Academy.</p>
+      <p>Cast: Jenna Ortega, Gwendoline Christie,Riki Lindhome, Christina Ricci, Jamie ...</p>
+      <p>Genres: Teen TV Shows, TV Mysteries, TV Comedies, Crime TV Shows, US TV Shows,Fantasy TV Shows</p>
+      <p>This show is: Deadpan</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="show-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <img src="" alt="Show" class="modal-image">
+      <div class="modal-info">
+        <button class="play-btn">▶ Play</button>
+        <p><strong>37% match</strong> 2017 • 5 Seasons • HD</p>
+        <p>U/A 18+ [A] | violence, substances, sexual violence, language</p>
+        <p>Eight thieves take hostages and lock themselves in the Royal Mint of Spain as a<br>
+criminal mastermind manipulates the police to carry out his plan.</p>
+      <p>Cast: Úrsula Corbero, Alvaro Morte, Itziar Ituño, Pedro Alonso, Miguel Herran, Jaime ...</p>
+      <p>Genres: Spanish, Crime TV Shows, TV Thrillers</p>
+      <p>This show is: Suspenseful, Exciting</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="show-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <img src="" alt="Show" class="modal-image">
+      <div class="modal-info">
+        <button class="play-btn">▶ Play</button>
+        <p><strong>79% match</strong> 2020 • 3 Seasons • HD</p>
+        <p>U/A 18+ [A] | violence, suicide, substances, self-harm</p>
+        <p>  Insatiably ambitious residents of Seoul's most luxurious apartment throw their<br> morals aside to achieve dizzying heights of wealth and power.</p>
+      <p>Cast: E Ji-ah, Kim So-yeon, Eugene, Um Ki-joon, Yoon Jong-hun, Shin Eun-kyung, ...</p>
+      <p>Genres: TV Dramas, Korean, TV Mysteries, TV Thrillers, Social Issue TV Dramas</p>
+      <p>This show is: Suspenseful, Emotional</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="show-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn">&times;</span>
+      <img src="" alt="Show" class="modal-image">
+      <div class="modal-info">
+        <button class="play-btn">▶ Play</button>
+        <p><strong>80% match</strong> 2018 • 2 Seasons • HD</p>
+        <p>U/A 18+ [A] | violence, substances, self-harm, language</p>
+        <p>A link in their pasts leads an honest cop to a fugitive gang boss, whose cryptic <br> warning spurs the officer on a quest to save Mumbai from cataclysm.</p>
+      <p>Cast: Saif Ali Khan, Nawazuddin Siddiqui, Pankaj Tripathi, Kalki Koechlin, Aamir Bas ...</p>
+      <p>Genres: TV Dramas, TV Shows Based on Books, TV Mysteries, Crime TV Shows, TV Thrillers, Hindi-Language TV Shows</p>
+      <p>This show is: Gritty, Dark</p>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+
+
+  <!-- Movie Grid -->
+  <div class="grid" id="movieGrid">
+    <div class="card">Stranger Things</div>
+    <div class="card">Breaking Bad</div>
+    <div class="card">Dark</div>
+    <div class="card">Narcos</div>
+    <div class="card">Peaky Blinders</div>
+    <div class="card">Money Heist</div>
+    <div class="card">Wednesday</div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="page-footer">
+    <p>&copy; <span id="date">2025</span> <span class="footer-logo">NETFLIX</span> | Built by AKANKSHA</p>
+  </footer>
+
+  <script>
+    document.getElementById("date").textContent = new Date().getFullYear();
+
+    // Search filter
+    document.getElementById('search').addEventListener('input', function() {
+      const input = this.value.toLowerCase();
+      const cards = document.querySelectorAll('.card');
+      cards.forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(input) ? 'block' : 'none';
+      });
+    });
+
+    // Modal functionality
+    const modal = document.getElementById("show-modal");
+    const thumbnails = document.querySelectorAll(".show-thumbnail");
+    const closeBtn = document.querySelector(".close-btn");
+    const modalImg = document.querySelector(".modal-image");
+
+    thumbnails.forEach(thumb => {
+      thumb.addEventListener("click", () => {
+        modal.style.display = "flex";
+        modalImg.src = thumb.src;
+        modalImg.alt = thumb.alt;
+      });
+    });
+
+    closeBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
